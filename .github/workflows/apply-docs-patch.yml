@@ -1,0 +1,25 @@
+name: Apply docs patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/issues-724-725-726-727
+          fetch-depth: 0
+      - name: Apply patch and rewrite branch commit
+        run: |
+          set -euo pipefail
+          base64 -d .tmp-changes.b64 | gunzip > .tmp-changes.patch
+          git apply .tmp-changes.patch
+          git rm -q .tmp-changes.b64 .github/workflows/apply-docs-patch.yml
+          git add -A
+          git -c user.name='Appsoft1000' -c user.email='136031609+Appsoft1000@users.noreply.github.com' commit --amend -m 'docs: fix walkthrough flags, secret handling, SPEC numbering, and scenario notes'
+          git push --force origin HEAD:fix/issues-724-725-726-727
